@@ -1,4 +1,6 @@
-# Secure-Database-Webhook-Gateway-
+<p align="center"><img src="docs/assets/banner.svg" alt="Secure Database Webhook Gateway" width="100%"></p>
+
+<h1 align="center">Secure Database Webhook Gateway</h1>
 
 <div align="center">
 
