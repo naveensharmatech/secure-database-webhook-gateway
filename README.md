@@ -2,6 +2,8 @@
 
 <h1 align="center">Secure Database Webhook Gateway</h1>
 
+> **Status: concept blueprint — not implemented.** **Security note:** despite the historical repo name, no authentication, signature-verification, or secret-management design is implemented or documented yet. Do not deploy this concept as a secure gateway. Renaming/disclaimer/archival is pending the owner decision.
+
 <div align="center">
 
 ![Built with](https://img.shields.io/badge/n8n-Concept%20sandbox-EA4B71?style=for-the-badge)
@@ -47,4 +49,4 @@ A baseline node-based middleware sandbox layer acting as a conceptual gateway fo
 
 ## 🔗 Explore more
 
-[Automation & Agent Lab](https://github.com/naveensharmatech/ai-automation-agent-lab) · [Website projects](https://naveensharma.net/#projects)
+[Website projects](https://naveensharma.net/#projects)
