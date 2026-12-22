@@ -1,48 +1,75 @@
-# Secure-Database-Webhook-Gateway-
+<p align="center"><img src="docs/assets/banner.svg" alt="Database Webhook Gateway — design study" width="100%"></p>
 
-<div align="center">
+<h1 align="center">Database Webhook Gateway</h1>
 
-![Built with](https://img.shields.io/badge/n8n-Concept%20sandbox-EA4B71?style=for-the-badge)
-![Documentation](https://img.shields.io/badge/Explore-Documentation-2563EB?style=for-the-badge)
+<p align="center"><strong>A design study for a webhook-to-database middleware layer: receive, format, map, and store — with security controls designed in from the start.</strong></p>
 
-[🌐 Naveen Sharma](https://naveensharma.net) · [💼 LinkedIn](https://www.linkedin.com/in/naveensharmatech/)
+<p align="center">
+<img alt="n8n" src="https://img.shields.io/badge/n8n-Workflow_design-EA4B71?style=flat-square">
+<img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-Payload_formatting-F7DF1E?style=flat-square&logo=javascript&logoColor=black">
+</p>
 
-</div>
+<p align="center">
+<a href="https://naveensharma.net/">Naveen Sharma</a> · <a href="https://opility.com/">Opility</a> · <a href="https://www.linkedin.com/in/naveensharmatech/">LinkedIn</a>
+</p>
 
-### 🗺️ Visual overview
+## Overview
 
-Planned design only. This repository currently contains a concept description, without an executable workflow or verified run.
+Many automations eventually need the same building block: an endpoint that accepts webhook payloads from external systems, normalises them, and writes clean records to a database. This repository documents the design of that gateway layer, using n8n-style node workflows and JavaScript formatting steps.
+
+It is a design study: the repository contains the architecture and learning notes, not a deployable gateway service. The security controls described below are design requirements for an implementation, not features you can run from this repo today.
+
+## Proposed design
 
 ```mermaid
 flowchart LR
-  A["Webhook input"] --> B["JavaScript formatting"]
-  B --> C["Timestamp and field mapping"]
-  C --> D["Database configuration study"]
-  classDef input fill:#DBEAFE,stroke:#2563EB,color:#172554
-  classDef process fill:#FFF0DB,stroke:#FF6B35,color:#431407
-  classDef output fill:#DCFCE7,stroke:#16A34A,color:#14532D
-  class A input
-  class B,C,D process
+  A["Webhook input"] --> B["Authentication &<br/>signature verification"]
+  B --> C["Payload validation"]
+  C --> D["JavaScript formatting<br/>& timestamp normalisation"]
+  D --> E["Field mapping"]
+  E --> F[("Database")]
+  C -.->|invalid payload| G["Reject & log"]
 ```
 
----
+1. **Receive** — a webhook listener accepts JSON payloads from a source system.
+2. **Verify** — authenticate the sender and verify the payload signature before trusting any field.
+3. **Validate** — check required fields, types, and sizes; reject and log malformed payloads instead of writing partial records.
+4. **Format** — JavaScript code nodes normalise timestamps, trim and type-convert fields, and apply consistent naming.
+5. **Map & store** — map source fields to the database schema and write the record, with secrets held in the platform's credential store, never in workflow code.
 
-A baseline node-based middleware sandbox layer acting as a conceptual gateway for formatting payloads.  Target Scope: Mapping basic webhook listeners, utilizing JavaScript Code Nodes to format timestamps, and studying database configuration controls.
+## Design focus
 
-
-## 🎯 Learning focus
-
-- Webhook payload handling
-- JavaScript formatting and timestamp normalization
+- Webhook payload handling and validation
+- JavaScript formatting and timestamp normalisation
 - Database field mapping and configuration
+- Authentication, signature verification, and secret management as first-class design requirements
+- Failure paths: malformed data, duplicate events, and downstream write failures
 
-## 🧪 Before demonstrating a working version
+## Example mapping
 
-- Add an exported workflow and setup instructions.
-- Record a sample input and expected output.
-- Test malformed data and failure paths.
-- Attach a run screenshot or execution log once validated.
+```json
+{
+  "source_payload": {
+    "event": "order.created",
+    "created_at": "2026-12-22T10:15:00+02:00",
+    "customer": { "email": "customer@example.com" },
+    "total": "149.00"
+  },
+  "database_record": {
+    "event_type": "order.created",
+    "event_at_utc": "2026-12-22T08:15:00Z",
+    "customer_email": "customer@example.com",
+    "total_amount": 149.00
+  }
+}
+```
 
-## 🔗 Explore more
+## Related work
 
-[Automation & Agent Lab](https://github.com/naveensharmatech/ai-automation-agent-lab) · [Website projects](https://naveensharma.net/#projects)
+- [Customer Inquiry Router](https://github.com/naveensharmatech/customer-inquiry-router-zapier) — Gmail → Claude → HubSpot inquiry routing.
+- [CRM Revenue Operations Workflow](https://github.com/naveensharmatech/crm-revenue-operations-workflow) — CRM workflow design.
+- [Portfolio](https://naveensharma.net/) — Naveen Sharma, AI Automation & Integration Engineer.
+
+## Security
+
+See [SECURITY.md](SECURITY.md). Any implementation of this design must verify webhook signatures, authenticate senders, validate payloads, and keep credentials in a secret manager before it handles real data.
