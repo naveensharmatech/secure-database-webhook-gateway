@@ -11,7 +11,7 @@ data, or personal information** in a report.
 
 ## Supported versions
 
-Only the current `main` branch is supported. this concept repository is maintained on a
+Only the current `main` branch is supported. This design-study repository is maintained on a
 best-effort basis by its owner; there is no guaranteed response-time SLA.
 
 ## Handling secrets
